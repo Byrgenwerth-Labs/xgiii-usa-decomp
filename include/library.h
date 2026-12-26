@@ -369,6 +369,8 @@ int sceCdStStop(void);
 #define InfoModeCurID 1                                    // scePadInfoMode
 #define InfoModeCurExID 2
 #define InfoModeIdTable 4
+#define sceMcIniSucceed 0                                  // sceMcInit
+#define sceMcIniErrKernel (-101)
 #define sceMcResSucceed 0                                  // sceMcSync's result of sceMcGetInfo
 #define sceMcResChangedCard (-1)
 #define sceMcResNoFormat (-2)

@@ -5,6 +5,7 @@
 // or with one use of pScriptExec less. So something in the original used pScriptInst once more and left no code; the two evaluators (ScriptEvalIntegerExpression.c) point to the same place, the object's variables.
 // It matches but for two nops with "do { pVar = ...; } while (0);" in the three cases, as uses in a loop count double. But that aligns the next label to 8, and the original's label at 0x17AC6C isn't aligned: so it wasn't this.
 // No better: three rounds of variants of pVar; an empty if, a dead assignment or an empty do { } while (0) behind pVar's; the casts of the switches (0x30U or (eScriptSize) (argType & 0x30)); pVar in two steps.
+// The records of the lines show that pVar is set in its declaration and that each `break;` stands behind the block's `}`; written like that the same 14 instructions differ.
 
 #include "common.h"
 
@@ -74,29 +75,23 @@ static s32 ScriptSet(void)
                 pScriptInst->pObjectVars[argument] = ScriptEvalIntegerExpression();
                 break;
             case SCRIPT_SIZE_16BIT: {
-                u16 *pVar;
-
-                pVar = (u16 *) &pScriptInst->pObjectVars[argument];
+                u16 *pVar = (u16 *) &pScriptInst->pObjectVars[argument];
 
                 *pVar = ScriptEvalIntegerExpression();
-                break;
             }
+            break;
             case SCRIPT_SIZE_32BIT: {
-                s32 *pVar;
-
-                pVar = (s32 *) &pScriptInst->pObjectVars[argument];
+                s32 *pVar = (s32 *) &pScriptInst->pObjectVars[argument];
 
                 *pVar = ScriptEvalIntegerExpression();
-                break;
             }
+            break;
             case SCRIPT_SIZE_FLOAT: {
-                f32 *pVar;
-
-                pVar = (f32 *) &pScriptInst->pObjectVars[argument];
+                f32 *pVar = (f32 *) &pScriptInst->pObjectVars[argument];
 
                 *pVar = ScriptEvalFloatExpression();
-                break;
             }
+            break;
             }
             break;
         case SCRIPT_VARSCOPE_SCRIPT:

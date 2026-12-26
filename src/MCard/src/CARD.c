@@ -6,6 +6,29 @@ sCardClass gCardVar;
 
 /*
 ================
+CardInit
+
+Marks both cards for reading their directories again, selects card 1, and starts the memory card library
+================
+*/
+void CardInit(void)
+{
+    sCardClass *pCardVar = &gCardVar;    // our name
+
+    CardMarkAllRefreshNeeded();
+    pCardVar->cardSelected = CARD_1;
+
+    // nothing is left of what the cases did
+    switch (sceMcInit()) {
+    case sceMcIniSucceed:
+        break;
+    case sceMcIniErrKernel:
+        break;
+    }
+}
+
+/*
+================
 CardTerm
 
 Does nothing in this version

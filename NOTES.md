@@ -4,8 +4,8 @@ XGIII - Extreme G Racing (USA), PlayStation 2, SLUS-20302, 2001-08-03. The files
 
 ## State (2026-12-25)
 
-- **1,936 of 1,948 functions match,** 642,388 of 652,708 bytes (98.42%): 1,067 of the 1,073 functions of the game (`XG3`, `control`; 398,416 of 402,512 bytes) and 869 of the 875 in the studio's libraries (243,972 of 250,196 bytes).
-- 90 of the 97 files with functions are complete, constants included. The other seven are those of the twelve open functions, whose best versions stand in `notes/open/`.
+- **1,937 of 1,948 functions match,** 642,428 of 652,708 bytes (98.43%): 1,067 of the 1,073 functions of the game (`XG3`, `control`; 398,416 of 402,512 bytes) and 870 of the 875 in the studio's libraries (244,012 of 250,196 bytes).
+- 91 of the 97 files with functions are complete, constants included. The other six are those of the eleven open functions, whose best versions stand in `notes/open/`.
 - Left out: zlib (29 functions, 13,052 bytes), everything without debug info (Sony's libraries, the C library, the compiler's), the programs of the vector units, and two files without functions or variables, whose names aren't recorded
   (their places are 0x131384, probably TEAM.c, and 0x15C624). QTN.c has only data; its name is ours, as no record has it.
 - `build.py --types`: 4,824 of 4,824 size and offset checks pass. `rules`: no [match] finding.
@@ -75,11 +75,12 @@ with the form, and stands in `src/`.
 | 12 | an `if` without effect | XGSfxPlay3D | line 788 compares three numbers with 0 (151F80 to 151FA0), and nothing follows from it. **That it set bLRPan is a guess,** after the case above it: bFBPan gives the same code. Without it 54 of 409 differ |
 | 13 | a flag that is never set | readMpeg: `while (isPaused \|\| (writerest > 4 && ...))` | the compiler doesn't work out `writerest > 4` ahead, which it does whenever each way leads to that test. WarJetz, another game whose player is Sony's too, records isPaused in the same loop. Without it 41 of 171 differ |
 | 14 | a jump into another case, `goto addOnTop` | FEPreProcessSpecials | the original jumps from two cases to the first copy of the statements of a third. With a copy in each case the compiler keeps the last one |
+| 15 | a `switch` whose cases do nothing | CardInit: `switch (sceMcInit())` with sceMcIniSucceed and sceMcIniErrKernel | the original calls sceMcInit and returns behind it (16F274 to 16F284), where the compiler would jump to it. The function's relative in XGRA and in Dakar 2, MemCardInit, has this switch with a message for each result, and line 102 has about twelve lines behind it that no other function of the file has. With the plain call 5 of 10 differ. **Which cases it had can't be seen:** the second one alone or four of them match as well |
 
-`config/accepted.csv` has the places of 8 to 14. For 10 and 11 `rules` compiles each with and without the form: an entry counts only while the function matches with it and has other instructions without it. For the others, and for the locals of CameraDrawMode and
+`config/accepted.csv` has the places of 8 to 15. For 10 and 11 `rules` compiles each with and without the form: an entry counts only while the function matches with it and has other instructions without it. For the others, and for the locals of CameraDrawMode and
 FEPreProcessSpecials, it only looks whether the words stand there; the numbers in the table were measured once. For 1 and 2 the declaration needs a `// volatile:` note.
 
-Each statement of these forms was taken out alone as well: the function doesn't match without any one of them.
+Each statement of these forms was taken out alone as well: but for the first case of CardInit's switch, the function doesn't match without any one of them.
 
 Two more functions set something that nothing reads, but the original shows it directly: HudRenderLapRecordBrokenTime (HUD.c) works out a time twice, and the first calculation has instructions of its own (lines 1418 to 1420); in CheckTriggerScriptInterest (TRIGGER.c)
 the debug info lists pTriggerScript, and without its assignment 14 of 142 instructions differ.
@@ -92,7 +93,6 @@ The numbers are the instructions that differ from the original with the version 
 |---|---|---|
 | FETaskVolumeBGM (FRONTEND.c) | 3 of 157 | it matches when gXGMusicVar.cdState is `volatile`, and so do all other functions that use it. But nothing in the game shows why it should be: no interrupt handler and no callback changes it, only functions of XGMUSIC.c that the game's loop calls |
 | FECurrentCupMovie (FRONTEND.c) | 0 of 14 | it matches only with an `if` whose arms nobody can know, so they would be invented. Without it all 14 differ |
-| CardInit (CARD.c) | 5 of 10 | the original calls sceMcInit where the compiler would jump to it. It matches with the call in `do { } while (0)`, probably a macro around it, of which nothing else is left |
 | XGSfxTriggerPlay (XGSFX.c) | 1 of 455 | the two operands of one sum. With the right order ten other instructions get another register |
 | ScriptSet (SCRIPT.c) | 14 of 189 | two registers change places. In all four functions of SCRIPT.c one variable must have had one more use that left no code |
 | ScriptCopybackParameters (SCRIPT.c) | 31 of 213 | the same |
@@ -136,7 +136,7 @@ The numbers are the instructions that differ from the original with the version 
 ## Not checked
 
 - **The game was never run.** Comments that say what something is for, the names of ours and the mistakes of the original come from reading the code; part of them were written for XGRA and read again here.
-- **What the records show and `src/` lacks.** `python tools/records.py` compares the recorded variables and blocks: 1,841 of the 1,936 functions agree, and it lists the other 95. In 83 of them only blocks differ, mostly one empty block that ours lacks: a local that the
+- **What the records show and `src/` lacks.** `python tools/records.py` compares the recorded variables and blocks: 1,842 of the 1,937 functions agree, and it lists the other 95. In 83 of them only blocks differ, mostly one empty block that ours lacks: a local that the
   compiler removed, or an inline function without effect (33 are in SCRIPTFN.c). In 12 a variable differs, so their source isn't quite the original's, although the code is the same. Ours has a local that isn't recorded in ColX_SphereCollideWithPolyList and
   ColX_SphereCollideWithNodePolys (s), OC_Trigger_Box_Camera_Collide (pMat), MemGetLargestFree (pFooter), GetFreeVoice (wLRPan, wFBPan), SetDolbyVolume (wFBPan), viBufAddDMA (back), STXConstructDaemon (paletteMap), GameCalcPlayerStartGridTurbos (startGridBoost) and
   BikeWorldCollisionHandler (vibration). A recorded one leaves no record in ours in BikeWorldCollisionHandler (obliqueness), ScriptProcess (dist) and WeaponControlRockets (pDst, pV1, i).
@@ -149,9 +149,9 @@ The numbers are the instructions that differ from the original with the version 
 ## Tests of the tools (2026-12-25)
 
 - **The self-test** (its examples aren't in this repository): both comparison programs accept the 23 right answers and report all planted mistakes (53 and 54); the rule checker gives the 248 findings of its examples; 43 cases planted in a copy of this project, all as expected.
-- **Addresses** (with a test script that isn't in this repository): each of the 15,615 addresses in the matching functions was changed in the original, one at a time. `compare.py` noticed all but 92, and in each of these the same four bytes stand at the other address: 0.1f beside another 0.1f, FLT_MAX beside another, an
+- **Addresses** (with a test script that isn't in this repository): each of the 15,619 addresses in the matching functions was changed in the original, one at a time. `compare.py` noticed all but 92, and in each of these the same four bytes stand at the other address: 0.1f beside another 0.1f, FLT_MAX beside another, an
   empty text on zeros.
-- **Planted mistakes** (`build/bin/mutate -s src -n 1 -r 7`): of 1,305 changes 1,244 compile, and `match` noticed all but 7, which change no instruction: `while (2)` for `while (1)` (ColX_FoolProofRayCast), arrays that grow within their padding (spect_decomp, FontPrintf,
-  CameraDrawMode; the debug info has their sizes), a bit that is set anyway (DMAFontSetTexture, DMAFontTextureFlush) and the number of a time bar, which nothing uses (GameLoop).
-- **A clean copy** without `build/`, with only this game's executable in `orig/`, followed the steps of README.md: `extract.py` wrote the same generated files, 4,824 of 4,824 layout checks passed, `compare.py` gave 1,936 of 1,948 with exit code 0 and the same
+- **Planted mistakes** (`build/bin/mutate -s src -n 1 -r 7`): of 1,311 changes 1,203 compile, and `match` noticed all but 5, which change no instruction: `while (2)` for `while (1)` (ColX_FoolProofRayCast), arrays that grow within their padding (FontPrintf, FontStrCreatef,
+  CameraDrawMode; the debug info has their sizes), and the shift of a value's upper half where only a lower bit is tested (Trigger_LoadTypeCheck). A change that doesn't compile takes the other functions of its file with it, so each round covers other ones.
+- **A clean copy** without `build/`, with only this game's executable in `orig/`, followed the steps of README.md: `extract.py` wrote the same generated files, 4,824 of 4,824 layout checks passed, `compare.py` gave 1,937 of 1,948 with exit code 0 and the same
   functions, and `rules` 0 [match] findings and 77 advisories.

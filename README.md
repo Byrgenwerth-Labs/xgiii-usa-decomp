@@ -5,8 +5,8 @@ Its executable still has the debug info, so types, names, source files and lines
 [the American release](https://github.com/lemiur/xgra-usa-decomp) and [a prototype](https://github.com/lemiur/xgra-prototype-decomp). Where this game has the same functions, their source was the start.
 [Dakar 2](https://github.com/lemiur/dakar-2-europe-decomp), the studio's game between the two, is a relative as well. The European release of this game has [a decompilation of its own](https://github.com/lemiur/xgiii-europe-decomp), which started from this one.
 
-**Progress: 1,936 of 1,948 functions** of the studio's own code compile to the original's bytes, 98.42% of 652,708 bytes: 1,067 of the game's 1,073 functions and 869 of the 875 in the studio's libraries. 90 of the 97 files with functions are
-complete, constants included. Twelve functions are open: `notes/open/` has the best version of each, and "Not done yet" below lists them.
+**Progress: 1,937 of 1,948 functions** of the studio's own code compile to the original's bytes, 98.43% of 652,708 bytes: 1,067 of the game's 1,073 functions and 870 of the 875 in the studio's libraries. 91 of the 97 files with functions are
+complete, constants included. Eleven functions are open: `notes/open/` has the best version of each, and "Not done yet" below lists them.
 
 NOTES.md says how the compiler was found, what this game has in common with XGRA, which odd forms the source has and why, which mistakes the original has, and what is still open.
 
@@ -29,7 +29,7 @@ This is an unofficial project, not connected with the game's developer or publis
    For another place, change "compilers" in `config/toolchain.json`, or set `HH_COMPILERS` in both Windows and WSL. The scripts are written for Windows and run the compilers in WSL, which starts SN's Windows programs as they are; plain Linux isn't tested.
 3. `python tools/extract.py`, then `python tools/build.py --types`: all 4,824 layout checks must pass.
 4. Build the C tools with the host `gcc` in WSL: `wsl.exe -e make -C tools`. They go to `build/bin/`.
-5. `python tools/compare.py` (about a minute) must say `1936 of 1948 functions match` and end with exit code 0, and `wsl.exe -e build/bin/rules` must report 0 [match] findings.
+5. `python tools/compare.py` (about a minute) must say `1937 of 1948 functions match` and end with exit code 0, and `wsl.exe -e build/bin/rules` must report 0 [match] findings.
 
 You need Python 3.9 or later. `pip install capstone` adds instruction text to the listings.
 
@@ -106,21 +106,20 @@ NOTES.md has the evidence. There are no workarounds in the compiler.
 
 ## Is the comparison to be trusted?
 
-`build/bin/mutate` plants a mistake in every matching function and compares again. A round on the finished source (`mutate -s src -n 1 -r 7`) planted 1,305 mistakes. 1,244 of them compiled, and 7 of these still matched. All were read, and none is a hole: they
-compile to the same code, or change the size of a local array within its padding. In another test each of the 15,615 addresses in the matching functions was changed in the original, one at a time. All but 92 were noticed, and in those the other address holds the
+`build/bin/mutate` plants a mistake in every matching function and compares again. A round on the finished source (`mutate -s src -n 1 -r 7`) planted 1,311 mistakes. 1,203 of them compiled, and 5 of these still matched. All were read, and none is a hole: they
+compile to the same code, or change the size of a local array within its padding. In another test each of the 15,619 addresses in the matching functions was changed in the original, one at a time. All but 92 were noticed, and in those the other address holds the
 same value. NOTES.md, "Tests of the tools", has the details.
 
 The self-tests of the tools are in [Hard Hitter Tennis](https://github.com/lemiur/hard-hitter-tennis-decomp), where the tools come from.
 
 ## Not done yet
 
-- Twelve functions are open. NOTES.md, "The open functions", says what is known about each.
+- Eleven functions are open. NOTES.md, "The open functions", says what is known about each.
 
   | function | file | instructions that differ | why it is open |
   |---|---|---|---|
   | FETaskVolumeBGM | FRONTEND.c | 3 of 157 | it matches only if a member is `volatile`, and nothing in the game shows why it should be |
   | FECurrentCupMovie | FRONTEND.c | 0 of 14 | it matches only with an `if` whose contents nobody can know |
-  | CardInit | CARD.c | 5 of 10 | a macro around its only call left nothing but a jump |
   | XGSfxTriggerPlay | XGSFX.c | 1 of 455 | the two operands of one sum are swapped |
   | ScriptSet | SCRIPT.c | 14 of 189 | two registers are swapped |
   | ScriptCopybackParameters | SCRIPT.c | 31 of 213 | two registers are swapped |
