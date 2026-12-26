@@ -1,0 +1,6 @@
+{
+  "name": "XGIII: Extreme G Racing (USA)",
+  "exe": "SLUS_203.02.elf",
+  "sha1": "50b32c2b9f4242f7d52e6adc034797688ab9357e",
+  "relatives": ["XGRA_SLUS_206.32.elf", "XGRA_SLES_000.00"]
+}

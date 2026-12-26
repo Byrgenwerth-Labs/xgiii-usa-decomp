@@ -1,0 +1,8 @@
+header,line,name,prototype,copies,size,address
+ColX/inc/colx.h,2405,ColX_BuildResidentNodesDefinatelyInside,"void ColX_BuildResidentNodesDefinatelyInside(sOTNode *pNode, sVec3 *pMin, sVec3 *pMax, sOTNodeList *pList)",1,360,0x001640A0
+Maths/inc/vecmat.h,1250,Mat33_Det,f32 Mat33_Det(sMat33 *pMat),3,96,0x001502B0
+X/inc/xrenderstate.inl,256,XDepthRange,"void XDepthRange(f32 znear, f32 zfar)",1,152,0x0018AE80
+X/inc/xrenderstate.inl,309,XDrawOffset,"void XDrawOffset(s32 x, s32 y)",3,172,0x00108D58
+X/inc/xrenderstate.inl,367,XDrawOffset,"void XDrawOffset(s32 x, s32 y)",1,172,0x0018AF18
+XG3/inc/cycle.h,409,CycleApplyVibration,"void CycleApplyVibration(sCycle *pCycle, u8 left, u8 right)",2,36,0x00108E08
+XG3/inc/cycle.h,2564,CycleApplyVibration,"void CycleApplyVibration(sCycle *pCycle, u8 left, u8 right)",1,36,0x0019EE98

@@ -1,0 +1,10 @@
+{
+  "compilers": "~/ps2-compilers",
+  "cc": "ee-gcc2.9-991111b",
+  "as": "ee-gcc2.9-991111/ee/bin/as",
+  "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
+  "cflags": "-O2 -g -G8 -ffast-math -fno-common",
+  "asflags": "-g -G8",
+  "projects": "*=inc,..",
+  "encoding": "cp932"
+}
