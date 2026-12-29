@@ -1,0 +1,98 @@
+file,bytes,linked,why
+ColX/src/COLX.c,21564,yes,
+ColX/src/OC.c,15028,yes,
+Debug/src/DEBUG.c,40,yes,
+FM/PS2/src/FM.c,5408,yes,
+GFX/src/GFX_P2.c,6360,yes,
+GFX/src/GFX_TEX.c,1940,yes,
+IRX/PS2/src/IRX.c,292,yes,
+Input/src/INPUT.c,4256,no,.text: 2 of 1083 words differ
+MCard/src/CARD.c,3064,yes,
+MCard/src/JIS.c,620,yes,
+Maths/src/PLANE.c,428,yes,
+Maths/src/VECMAT.c,11436,yes,
+Mem/src/MEM.c,4560,yes,
+Mem/src/MEMFRAG.c,912,yes,
+Mpeg/src/LDIMAGE.c,1080,yes,
+Mpeg/src/MPEG.c,5528,yes,
+Music/src/MUSIC.c,1188,yes,
+Random/src/RANDOM.c,264,yes,
+Rdr/src/RDR.c,5012,yes,
+Rdr/src/RDRSTATE.c,1220,yes,
+Rdr/src/RDR_SHAPE.c,12096,no,.text: 22 of 3030 words differ
+Res/src/RES.c,2928,yes,
+SFX/src/SFX.c,13392,no,.text: 2 of 3376 words differ
+Script/src/SCRIPT.c,7060,no,4 functions are not in its object
+SysTimer/src/SYSTIMER.c,1012,yes,
+Task/src/TASK.c,728,yes,
+TaskRT/src/TASKRT.c,728,yes,
+Timer/src/TIMER.c,440,yes,
+Video/src/AUDIODEC.c,2352,yes,
+Video/src/DISP.c,2068,no,.text: 2 of 519 words differ
+Video/src/READ.c,796,yes,
+Video/src/READBUF.c,228,yes,
+Video/src/STRFILE.c,948,yes,
+Video/src/VIBUF.c,3940,yes,
+Video/src/VIDEO.c,2216,no,.data: overlaps another file; .text: 10 of 557 words differ
+Video/src/VIDEODEC.c,1928,no,.text: 7 of 494 words differ
+Video/src/VOBUF.c,456,yes,
+X/src/ALPHA.c,1660,yes,
+X/src/DMA.c,4204,yes,
+X/src/FONT.c,8960,yes,
+X/src/LIGHT.c,2324,yes,
+X/src/NOWLOADING.c,1552,no,1 functions are not in its object
+X/src/SKELANIM.c,3488,no,.text: 3 of 883 words differ
+X/src/SKELETON.c,10176,yes,
+X/src/SPLINE.c,1408,yes,
+X/src/SPLIT.c,1932,no,.text: 80 of 488 words differ
+X/src/TEXMGR.c,2912,yes,
+X/src/WORLD.c,38272,yes,
+X/src/X.c,2996,yes,
+X/src/XARRAYS.c,2576,yes,
+X/src/XCAMERA.c,1468,yes,
+X/src/XDMA.c,768,yes,
+X/src/XMATH.c,192,yes,
+X/src/XMD.c,424,yes,
+X/src/XMEM.c,320,yes,
+X/src/XRENDER.c,8132,yes,
+X/src/XRENDERSTATE.c,2716,yes,
+X/src/XSIMPLE.c,756,yes,
+X/src/XSPRITE.c,1536,yes,
+X/src/XTEX.c,3360,yes,
+X/src/XVIDEO.c,1932,yes,
+XG3/src/AI.c,20068,no,1 functions are not in its object
+XG3/src/CAMERA.c,15696,yes,
+XG3/src/CHEAT.c,1776,yes,
+XG3/src/CONSOLE.c,956,yes,
+XG3/src/CYCLE.c,20316,no,.text: 6 of 5097 words differ
+XG3/src/FRONTEND.c,72472,no,3 functions are not in its object
+XG3/src/FRONTENDTEXT.c,7316,no,.text: 11 of 1843 words differ
+XG3/src/GAME.c,6524,no,.text: 8 of 1638 words differ
+XG3/src/GAMEDATA.c,1184,yes,
+XG3/src/GAMEFLOW.c,5624,yes,
+XG3/src/GMTIMER.c,936,yes,
+XG3/src/HUD.c,21824,no,.text: 1 of 5472 words differ
+XG3/src/LANGUAGE.c,436,yes,
+XG3/src/LEVEL.c,48,yes,
+XG3/src/LOADSAVE.c,18924,no,.text: 5 of 4752 words differ
+XG3/src/MAIN.c,2464,no,.data: 2 of 58 words differ; .text: 9 of 616 words differ
+XG3/src/PAUSEM.c,1152,yes,
+XG3/src/PLAYER.c,1764,yes,
+XG3/src/PLAYERWEP.c,12440,no,1 functions are not in its object
+XG3/src/REPLAY.c,492,yes,
+XG3/src/RIDERSTATS.c,2716,no,.text: 2 of 685 words differ
+XG3/src/SCRIPTFN.c,8828,yes,
+XG3/src/SLIPSTREAM.c,156,yes,
+XG3/src/TRIGGER.c,6420,no,.text: 2 of 1627 words differ
+XG3/src/UASSERT.c,144,yes,
+XG3/src/VFX.c,76048,no,.data: 157 of 22852 words differ; .text: 10 of 19047 words differ
+XG3/src/VFXSCR.c,4104,yes,
+XG3/src/VFXVU0.c,1660,yes,
+XG3/src/WEAPON.c,38024,no,.sbss: overlaps another file; .sdata: overlaps another file; .text: 42 of 9553 words differ
+XG3/src/WEAPONAI.c,8876,no,.text: 1 of 2246 words differ
+XG3/src/XGMUSIC.c,4868,no,.text: 1 of 1237 words differ
+XG3/src/XGSFX.c,21892,no,1 functions are not in its object
+XG3/src/XGSPEECH.c,56,yes,
+control/src/CONTROL.c,16308,no,.data: overlaps another file; .sdata: 1 of 8 words differ; .text: 5 of 4087 words differ
+profile/src/PROFILE.c,668,yes,
+scf/src/SCF.c,1948,yes,

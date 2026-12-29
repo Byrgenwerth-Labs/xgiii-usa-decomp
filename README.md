@@ -117,6 +117,8 @@ the same static variables. It must also pass the [match] rules (`rules`); until 
 
 <!-- status:figures -->1,937 of 1,948 functions matched (99.44%), 642,428 of 652,708 bytes (98.43%).
 
+<!-- linked:figures -->Linked: 70 of 97 files, 245,220 of 652,708 bytes (37.57%), come out of the linker as they are in the original, with their constants and variables. [`config/linked.csv`](config/linked.csv) says why the others don't yet: a function is open, or variables stand in another order. `python tools/link.py --write` repeats it, after `tools/compare.py`. What this project doesn't have is known to the linker only by its address.
+
 </details>
 <details>
 <summary><b>What is missing</b></summary>
@@ -131,6 +133,8 @@ The map and the figures count the code that this project decompiles: 652,708 of 
 | Without a name: the space between functions, and small pieces of the libraries |  | 5,420 |  |
 
 [`config/left_out.csv`](config/left_out.csv) names every function of it.
+
+**Before any code is left out of this project, for whatever reason, the project's owner has to be asked.** That goes for people and for AI agents alike.
 
 </details>
 <details>
