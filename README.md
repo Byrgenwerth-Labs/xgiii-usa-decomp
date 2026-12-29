@@ -119,6 +119,21 @@ the same static variables. It must also pass the [match] rules (`rules`); until 
 
 </details>
 <details>
+<summary><b>What is missing</b></summary>
+
+The map and the figures count the code that this project decompiles: 652,708 of the 904,420 bytes of code in the executable (72%). The rest isn't here:
+
+| What | Functions | Bytes | |
+|---|---|---|---|
+| Libraries that come with the tools: Sony's, the C library, GCC's | 883 | 162,376 | part of every PS2 game |
+| zlib | 29 | 13,052 | public source |
+| Programs for the vector units |  | 70,864 | **not decompiled**; not C |
+| Without a name: the space between functions, and small pieces of the libraries |  | 5,420 |  |
+
+[`config/left_out.csv`](config/left_out.csv) names every function of it.
+
+</details>
+<details>
 <summary><b>Which files</b></summary>
 
 `src/` is the original's `X:/Dev/`: `XG3/src/CAMERA.c`, `Maths/inc/vecmat.h`. `XG3` is the game's own folder; the others are the studio's libraries, but for `control`, the bikes' physics. The files keep the spelling of the debug info. An inline function of a
