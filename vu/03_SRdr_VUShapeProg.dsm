@@ -1,0 +1,410 @@
+; VU1 short strip path with direct triangle and register update entries.
+; SRdr_VUShape calls Rdr_UploadProg.
+; The entry kicks the dummy tag at 142. VF01..04 take the transform from 18. Texture state
+; starts at 0.
+;
+; .vutext +0x096e0..+0x0a460  (3456 bytes)
+; EE addresses are bytes. MPG and branch addresses count instruction pairs.
+; Inside MPG, _$name is the EE label and name is the VU branch target.
+
+gSRdr_ShapeData:
+    DMAret 144
+    STCYCL 4, 4
+    UNPACK V4_32, 0, 143
+
+gSRdr_GifTex:
+gSRdr_ShapeBase:
+    GIFpacked regs={PRIM,A_D,TEX0_1,A_D,A_D,A_D}, nloop=1, eop
+    .word  0x0000001c, 0x00000000, 0x00000000, 0x00000000
+    .word  0x000702f6, 0x00000000, 0x00000047, 0x00000000
+
+gSRdr_TexReg:
+    .word  0x00000000, 0x00000000, 0x00000000, 0x00000000
+    .word  0x00000000, 0x00000000, 0x00000000, 0x00000000
+    .word  0x00000000, 0x00000000, 0x00000000, 0x00000000
+    .word  0x00000000, 0x00000000, 0x00000000, 0x00000000
+    .EndGIF
+
+gSRdr_ShapeToWorld:
+    .float 0.0, 0.0, 0.0, 0.0
+    .float 0.0, 0.0, 0.0, 0.0
+    .float 0.0, 0.0, 0.0, 0.0
+
+gSRdr_PassInfo:
+    .word  0x00000000, 0x00000000, 0x00000000, 0x00000000
+
+gSRdr_Tint:
+    .float 1.0, 1.0, 1.0, 0.0
+
+gSRdr_CameraData:
+    .float 1536.0, 1024.0, 1.0, 0.0
+    .float 100.0, 100.0, 0.0, 0.0
+
+gSRdr_CameraVectInShp:
+    .float 0.0, 0.0, 0.0, 0.0
+
+gSRdr_CameraPosInShp:
+    .float 0.0, 0.0, 0.0, 0.0
+
+gSRdr_ScreenVect:
+    .float 2048.0, 2048.0, 320.0, 1980.0
+
+gSRdr_DvalVect:
+    .float 0.0, 0.0, 16777215.0, 0.0
+
+gSRdr_ShapeMatWithCamPos:
+    .float 0.0, 0.0, 0.0, 0.0
+    .float 0.0, 0.0, 0.0, 0.0
+    .float 0.0, 0.0, 0.0, 0.0
+    .float 0.0, 0.0, 0.0, 1.0
+
+gSRdr_GifTVert:
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+
+gSRdr_TVertData:
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+
+gSRdr_EndGifTag:
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+    GIFpacked regs={ST,RGBAQ,XYZ2}, nloop=1, eop
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .EndGIF
+
+gSRdr_InputClipVerts:
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+
+gSRdr_OutputClipVerts:
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+
+gSRdr_RetAddr:
+    .word  0x00000000, 0x00000000, 0x00000000, 0x00000000
+
+gSRdr_StoreVerts:
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+    .float 0.0, 0.0, 0.01, 0.0
+    .word  0x000000ff, 0x000000ff, 0x000000ff, 0x000000ff
+    .word  0x00008000, 0x00008000, 0xffffffff, 0x00000000
+
+gSRdr_DummyGIF:
+    GIFpacked regs={PRIM,PRIM,PRIM,PRIM,PRIM,PRIM,PRIM,PRIM,PRIM,PRIM,PRIM,PRIM,PRIM,PRIM,PRIM,PRIM}, nloop=0, eop
+    .EndGIF
+    .EndUNPACK
+    BASE 256
+    OFFSET 384
+    VIFNOP
+    VIFNOP
+    .EndDmaData
+
+SRdr_ShapeExec:
+gSRdr_EndShapeData:
+    DMAret 1
+    BASE 256
+    OFFSET 384
+    FLUSHE
+    FLUSHE
+    VIFNOP
+    VIFNOP
+    .EndDmaData
+
+SRdr_VUShapeProg:
+    DMAret 68
+    VIFNOP
+
+    ; .DVP.overlay..0x0.57196091.278.0
+    MPG 0x000, 135
+
+_$gSRdrShapeProgStartAddr:                        ; VU 0x000
+gSRdrShapeProgStartAddr:
+    NOP                                       IADDIU VI02, VI00, 142
+    NOP                                       XGKICK VI02
+    NOP                                       IADDIU VI01, VI00, 18
+    NOP                                       LQI.xyzw VF01, (VI01++)
+    NOP                                       LQI.xyzw VF02, (VI01++)
+    NOP                                       LQI.xyzw VF03, (VI01++)
+    NOP                                       LQI.xyzw VF04, (VI01++)
+    NOP                                       IADDIU VI01, VI00, 16
+    NOP                                       LQ.xyzw VF09, 0(VI01)
+    NOP                                       IADDIU VI01, VI00, 17
+    NOP                                       LQ.xyzw VF10, 0(VI01)
+    NOP                                       IADDIU VI01, VI00, 15
+    NOP                                       LQ.xyzw VF21, 0(VI01)
+    NOP                                       IADDIU VI01, VI00, 14
+    NOP                                       LQ.xyzw VF22, 0(VI01)
+    NOP                                       IADDIU VI01, VI00, 12
+    NOP                                       LQ.xyzw VF23, 0(VI01)
+    NOP                                       XTOP VI12
+    NOP                                       ILW.z VI13, 0(VI12)
+    NOP                                       IADD VI07, VI00, VI00
+    NOP                                       IBLTZ VI13, gSRdrUpdateRegisters
+    NOP                                       NOP
+    NOP                                       LQI.xyzw VF31, (VI12++)
+    NOP                                       LQI.xyzw VF11, (VI12++)
+    NOP                                       LQI.xyzw VF12, (VI12++)
+    NOP                                       LQI.xyzw VF13, (VI12++)
+    NOP                                       IADDIU VI01, VI00, 3
+    NOP                                       SQI.xyzw VF31, (VI01++)
+    NOP                                       SQI.xyzw VF11, (VI01++)
+    NOP                                       SQI.xyzw VF12, (VI01++)
+    NOP                                       SQI.xyzw VF13, (VI01++)
+    NOP                                       IADDIU VI01, VI00, 0
+    NOP                                       XGKICK VI01
+
+_$NewTriList:                                     ; VU 0x021
+NewTriList:
+    NOP                                       IADDIU VI11, VI00, 23
+
+_$TriLoop:                                        ; VU 0x022
+TriLoop:
+    SUBz.xyz VF08, VF00, VF23z                LQI.xyzw VF20, (VI12++)
+    NOP                                       LQI.xyzw VF11, (VI12++)
+    NOP                                       LQI.xyzw VF14, (VI12++)
+    SUB.xyz VF25, VF21, VF11                  LQI.xyzw VF17, (VI12++)
+    MULAx.xyzw ACC, VF01, VF11x               IADDIU VI03, VI00, 128
+    MADDAy.xyzw ACC, VF02, VF11y              IADDIU VI14, VI00, 11
+    MADDAz.xyzw ACC, VF03, VF11z              NOP
+    MUL.xyz VF24, VF25, VF20                  NOP
+    MADDw.xyzw VF11, VF04, VF00w              NOP
+    ITOF0.xyz VF17, VF17                      LQ.xyzw VF30, 0(VI14)
+    NOP                                       MTIR VI10, VF20w
+    ADDy.x VF24, VF24, VF24y                  IADDIU VI08, VI00, 128
+    ADDw.z VF11, VF11, VF14w                  NOP
+    MULAw.xyz ACC, VF17, VF30w                NOP
+    MADDw.xyz VF17, VF30, VF00w               IADDIU VI10, VI10, 128
+    ADDz.x VF24, VF24, VF24z                  NOP
+    NOP                                       NOP
+    NOP                                       DIV Q, VF00w, VF11z
+    FTOI0.xyz VF17, VF17                      IADDIU VI01, VI00, 16384
+    NOP                                       FMAND VI09, VI08
+    ADDz.x VF28, VF08, VF11z                  IADDIU VI01, VI01, 16384
+    NOP                                       IBNE VI10, VI09, Forward
+    NOP                                       NOP
+    NOP                                       IOR VI07, VI07, VI01
+
+_$Forward:                                        ; VU 0x03a
+Forward:
+    NOP                                       NOP
+    NOP                                       FMAND VI10, VI03
+    NOP                                       IBEQ VI10, VI00, JustDraw
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       ISUBIU VI07, VI00, 8192
+    NOP                                       NOP
+
+_$JustDraw:                                       ; VU 0x041
+JustDraw:
+    MULq.xyw VF11, VF11, Q                    SQ.xyzw VF17, 1(VI11)
+    MULq.xyz VF14, VF14, Q                    NOP
+    NOP                                       NOP
+    NOP                                       MR32.z VF11, VF11
+    MUL.xyzw VF11, VF11, VF10                 NOP
+    NOP                                       SQ.xyzw VF14, 0(VI11)
+    NOP                                       NOP
+    NOP                                       NOP
+    ADD.xy VF05, VF11, VF09                   NOP
+    CLIPw.xyz VF11, VF09w                     MFIR.w VF05, VI07
+    NOP                                       IADD VI07, VI07, VI07
+    FTOI4.xy VF05, VF05                       NOP
+    FTOI0.z VF05, VF11                        NOP
+    NOP                                       ISUBIU VI02, VI00, 16384
+    NOP                                       FCAND VI01, 0x00000f
+    NOP                                       NOP
+    NOP                                       IBEQ VI01, VI00, KickTri2
+    NOP                                       NOP
+    NOP                                       MFIR.w VF05, VI02
+    NOP                                       IADD VI07, VI00, VI02
+
+_$KickTri2:                                       ; VU 0x055
+KickTri2:
+    NOP                                       SQ.xyzw VF05, 2(VI11)
+    NOP                                       IADDIU VI11, VI11, 4
+    NOP                                       IADDIU VI02, VI00, 87
+    NOP                                       IADDIU VI01, VI11, 32763
+    NOP                                       XGKICK VI01
+    NOP                                       IBNE VI11, VI02, NextTri
+    NOP                                       NOP
+    NOP                                       IADDIU VI11, VI00, 23
+    NOP                                       IADDIU VI02, VI00, 142
+    NOP                                       XGKICK VI02
+
+_$NextTri:                                        ; VU 0x05f
+NextTri:
+    NOP                                       IADDI VI13, VI13, -1
+    NOP                                       NOP
+    NOP                                       IBNE VI13, VI00, TriLoop
+    NOP                                       NOP
+
+_$NextTexture:                                    ; VU 0x063
+NextTexture:
+    NOP                                       ILW.z VI13, 0(VI12)
+    NOP                                       NOP
+    NOP                                       IBLTZ VI13, gSRdrUpdateRegisters
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       IBEQ VI13, VI00, SRdr_ShapeVU_Exit
+    NOP                                       NOP
+    NOP                                       LQI.xyzw VF31, (VI12++)
+    NOP                                       LQI.xyzw VF11, (VI12++)
+    NOP                                       LQI.xyzw VF12, (VI12++)
+    NOP                                       LQI.xyzw VF13, (VI12++)
+    NOP                                       IADDIU VI01, VI00, 3
+    NOP                                       SQI.xyzw VF31, (VI01++)
+    NOP                                       SQI.xyzw VF11, (VI01++)
+    NOP                                       SQI.xyzw VF12, (VI01++)
+    NOP                                       SQI.xyzw VF13, (VI01++)
+    NOP                                       IADDIU VI01, VI00, 0
+    NOP                                       XGKICK VI01
+    NOP                                       B NewTriList
+    NOP                                       NOP
+    NOP                                       NOP
+
+_$SRdr_ShapeVU_Exit:                              ; VU 0x078
+SRdr_ShapeVU_Exit:
+    NOP[E]                                    NOP
+    NOP                                       NOP
+
+_$gSRdrUpdateRegisters:                           ; VU 0x07a
+gSRdrUpdateRegisters:
+    NOP                                       IADDIU VI12, VI12, 1
+    NOP                                       XGKICK VI12
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP                                       B NextTexture
+    NOP                                       ISUB VI12, VI12, VI13
+
+_$gSRdrUpdateDirect:                              ; VU 0x080
+gSRdrUpdateDirect:
+    NOP                                       XTOP VI12
+    NOP                                       NOP
+    NOP                                       XGKICK VI12
+    NOP                                       NOP
+    NOP                                       NOP
+    NOP[E]                                    NOP
+    NOP                                       NOP
+    .EndMPG
+    VIFNOP
+    VIFNOP
+    .EndDmaData
