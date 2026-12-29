@@ -6,7 +6,7 @@ XGIII - Extreme G Racing (USA), PlayStation 2, SLUS-20302, 2001-08-03. The files
 
 - **1,937 of 1,948 functions match,** 642,428 of 652,708 bytes (98.43%): 1,067 of the 1,073 functions of the game (`XG3`, `control`; 398,416 of 402,512 bytes) and 870 of the 875 in the studio's libraries (244,012 of 250,196 bytes).
 - 91 of the 97 files with functions are complete, constants included. The other six are those of the eleven open functions, whose best versions stand in `notes/open/`.
-- Left out: zlib (29 functions, 13,052 bytes), everything without debug info (Sony's libraries, the C library, the compiler's), the programs of the vector units, and two files without functions or variables, whose names aren't recorded
+- zlib (29 functions, 13,052 bytes) is in `named/`, the programs of the vector units in `vu/`. Left out: everything without debug info (Sony's libraries, the C library, the compiler's), and two files without functions or variables, whose names aren't recorded
   (their places are 0x131384, probably TEAM.c, and 0x15C624). QTN.c has only data; its name is ours, as no record has it.
 - `build.py --types`: 4,824 of 4,824 size and offset checks pass. `rules`: no [match] finding.
 - **Nothing calls the renderer Rdr** (RDR.c, RDRSTATE.c, RDR_SHAPE.c), most of GFX_P2.c, or the second half of VECMAT.c, which takes a matrix apart and is published code (Graphics Gems IV, "Polar Matrix Decomposition").

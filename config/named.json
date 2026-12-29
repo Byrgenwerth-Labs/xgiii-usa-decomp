@@ -1,0 +1,12 @@
+[
+  {
+    "folder": "zlib",
+    "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
+    "cc1": "ee-gcc2.9-991111b/lib/gcc-lib/ee/2.9-ee-991111/cc1.exe",
+    "as": "ee-gcc2.9-991111b/ee/bin/as.exe",
+    "cflags": "-O2 -g -G8 -ffast-math -fno-common -DNO_ERRNO_H",
+    "include": [
+      "named/zlib/include"
+    ]
+  }
+]

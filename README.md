@@ -128,10 +128,11 @@ The map and the figures count the code that this project decompiles: 652,708 of 
 | What | Functions | Bytes | |
 |---|---|---|---|
 | Libraries that come with the tools: Sony's, the C library, GCC's | 883 | 162,376 | part of every PS2 game |
-| zlib | 29 | 13,052 | public source |
 | Without a name: the space between functions, and small pieces of the libraries |  | 5,420 |  |
 
 The programs for the vector units, 70,864 bytes, are here: 7 files in [`vu/`](vu), in the language of Sony's assembler. `python tools/vu.py check orig/SLUS_203.02.elf vu` compares them with the original, and all are identical. The figures don't count them.
+
+More of the program's code is in [`named/`](named), compared by the functions' names alone, because it has no debug info or isn't the studio's: zlib 1.1.3. All 29 functions, 13,052 bytes, match, with everything they refer to: `python tools/named.py` compiles and compares them, and [`config/named.csv`](config/named.csv) lists them. The figures don't count them. zlib is other people's work under its own licence, which stands in its files.
 
 [`config/left_out.csv`](config/left_out.csv) names every function of it.
 
@@ -144,7 +145,7 @@ The programs for the vector units, 70,864 bytes, are here: 7 files in [`vu/`](vu
 `src/` is the original's `X:/Dev/`: `XG3/src/CAMERA.c`, `Maths/inc/vecmat.h`. `XG3` is the game's own folder; the others are the studio's libraries, but for `control`, the bikes' physics. The files keep the spelling of the debug info. An inline function of a
 header stands once, in its header; the debug info tells which instructions came from which of its lines, and `config/inlines.csv` has the result.
 
-**Left out:** zlib, which is public source. Sony's libraries and the C library have no debug info. `tools/game.h` and the top of `tools/stabs.py` decide this.
+**In `named/`:** zlib. Sony's libraries and the C library have no debug info and are left out. `tools/game.h` and the top of `tools/stabs.py` decide this.
 
 </details>
 <details>
