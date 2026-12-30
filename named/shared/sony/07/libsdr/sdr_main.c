@@ -12,8 +12,11 @@ enum {
 #define SD_SERVER 0x80000701
 
 sceSifEndFunc gEnd_func = 0;
-sceSifClientData gCd = {0};
-static u_int sbuff[16] DMA_ALIGN;
+sceSifClientData gCd = {{0}};
+/* The ELF has a local stack at 0x4ae390 after transData and before
+   sbuff. Its size is a guess from alignment. These calls never use it. */
+static u_long128 stack[16];
+static SdRemoteBuf sbuff DMA_ALIGN;
 
 /* Wait for the IOP sound service to bind. */
 int sceSdRemoteInit(void)
@@ -67,13 +70,14 @@ int sceSdRemote(int mode, ...)
     va_list args;
     int command, i, result;
     int rpcMode;
+    void *block;
     sceSifEndFunc end = 0;
 
+    sbuff.result = (int)&sbuff;
     va_start(args, mode);
-    sbuff[0] = (u_int)sbuff;
     command = va_arg(args, int);
-    for (i = 1; i <= SD_ARGS; i++) {
-        sbuff[i] = va_arg(args, u_int);
+    for (i = 0; i < SD_ARGS; i++) {
+        sbuff.args[i] = va_arg(args, int);
     }
     va_end(args);
     rpcMode = 0;
@@ -82,38 +86,39 @@ int sceSdRemote(int mode, ...)
         end = gEnd_func;
     }
     if (command == SD_DMA_CALLBACK) {
-        if (!sbuff[1]) {
-            _sce_sdr_gDMA0CB = sbuff[2];
+        if (!sbuff.args[0]) {
+            _sce_sdr_gDMA0CB = (sceSdTransIntrHandler)sbuff.args[1];
         } else {
-            _sce_sdr_gDMA1CB = sbuff[2];
+            _sce_sdr_gDMA1CB = (sceSdTransIntrHandler)sbuff.args[1];
         }
     } else if (command == SD_IRQ_CALLBACK) {
-        _sce_sdr_gIRQCB = sbuff[1];
+        _sce_sdr_gIRQCB = (sceSdSpu2IntrHandler)sbuff.args[0];
     } else if (command == SD_TRANS_HANDLER) {
-        if (!sbuff[1]) {
-            _sce_sdr_transIntr0Hdr = sbuff[2];
-            _sce_sdr_transIntr0Arg = sbuff[3];
+        if (!sbuff.args[0]) {
+            _sce_sdr_transIntr0Hdr = (sceSdTransIntrHandler)sbuff.args[1];
+            _sce_sdr_transIntr0Arg = (void *)sbuff.args[2];
         } else {
-            _sce_sdr_transIntr1Hdr = sbuff[2];
-            _sce_sdr_transIntr1Arg = sbuff[3];
+            _sce_sdr_transIntr1Hdr = (sceSdTransIntrHandler)sbuff.args[1];
+            _sce_sdr_transIntr1Arg = (void *)sbuff.args[2];
         }
     } else if (command == SD_SPU2_HANDLER) {
-        _sce_sdr_spu2IntrHdr = sbuff[1];
-        _sce_sdr_spu2IntrArg = sbuff[2];
+        _sce_sdr_spu2IntrHdr = (sceSdSpu2IntrHandler)sbuff.args[0];
+        _sce_sdr_spu2IntrArg = (void *)sbuff.args[1];
     }
 
     if (command == SD_SEND_BLOCK) {
-        sceSifCallRpc(&gCd, command | sbuff[1], rpcMode, (void *)sbuff[2],
-                      sizeof(sbuff), 0, 0, end, (void *)sbuff[0]);
-        result = sbuff[0];
+        sceSifCallRpc(&gCd, command | sbuff.args[0], rpcMode, (void *)sbuff.args[1],
+                      sizeof(sbuff), 0, 0, end, (void *)sbuff.result);
+        result = sbuff.result;
     } else if (command == SD_RECV_BLOCK) {
-        sceSifCallRpc(&gCd, command | sbuff[1], rpcMode, sbuff,
-                      sizeof(sbuff), (void *)sbuff[2], sizeof(sbuff), end, (void *)sbuff[2]);
+        block = (void *)sbuff.args[1];
+        sceSifCallRpc(&gCd, command | sbuff.args[0], rpcMode, &sbuff,
+                      sizeof(sbuff), block, sizeof(sbuff), end, block);
         /* The original returns without setting result on this path. */
     } else {
-        sceSifCallRpc(&gCd, command, rpcMode, sbuff, sizeof(sbuff),
-                      sbuff, SD_REPLY_SIZE, end, sbuff);
-        result = sbuff[0];
+        sceSifCallRpc(&gCd, command, rpcMode, &sbuff, sizeof(sbuff),
+                      &sbuff, SD_REPLY_SIZE, end, &sbuff);
+        result = sbuff.result;
     }
     return result;
 }

@@ -18,7 +18,10 @@ typedef struct {
     u_char month;
     u_char year;
 } sceCdCLOCK;
-/* Private request name and field names are ours (guess). */
+/* Private request and reply types and field names are ours (guess). */
+typedef struct {
+    int result, version, driver, flags;
+} CdInitReply;
 typedef struct {
     u_int lbn, sectors;
     void *buf;

@@ -1,6 +1,5 @@
 #include "kpriv.h"
-
-#define EIE 0x10000
+#include "eeintr.h"
 
 /* Read the interrupt enable bit in COP0 Status before masking. */
 static __inline__ int maskInterrupts(void)

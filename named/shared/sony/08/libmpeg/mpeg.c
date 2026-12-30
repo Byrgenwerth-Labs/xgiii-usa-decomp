@@ -1,5 +1,6 @@
 #include "mpegpriv.h"
 #include "eeio.h"
+#include "eeintr.h"
 
 #define IPU_IMAGE(p) UNCACHED((u_int)(p) & 0x0fffffff)
 enum { DMAC_HOLD = 0x10000, DMA_START = 0x100, IMAGE_ALIGNMENT = 64 };
@@ -23,7 +24,9 @@ void sceMpegInit(void)
     sceIpuInit();
 }
 
-/* Build the decoder state and stream registry in the supplied work area. */
+/* Build the decoder state and stream registry in the supplied work area.
+ * The game declares int but videoDecCreate ignores the result. Guess: only
+ * the error path has an explicit return. Success tail-calls _alalcSetDynamic. */
 int sceMpegCreate(sceMpeg *mp, u_char *work, int size)
 {
     MpegSystem *sys = (MpegSystem *)(((u_int)work + 3) / 4 * 4);
@@ -74,10 +77,10 @@ int sceMpegCreate(sceMpeg *mp, u_char *work, int size)
         sys->flags = 0;
         sys->skipped = 0;
         sys->lastIndex = -1;
+        sys->rgb = 1;
         sys->ni = DECODE_ALL;
         sys->np = DECODE_ALL;
         sys->nb = DECODE_ALL;
-        sys->rgb = 1;
         _theSceMpeg = mp;
         _clearOnce();
         sceMpegReset(mp);
@@ -91,10 +94,11 @@ int sceMpegCreate(sceMpeg *mp, u_char *work, int size)
         _forwBot = &_refBot0;
         _backBot = &_refBot1;
         _zBot = &_refBot2;
-        return _alalcSetDynamic(&sys->arena);
+        _alalcSetDynamic(&sys->arena);
+    } else {
+        _Error("The size of work area is too small");
+        return 0;
     }
-    _Error("The size of work area is too small");
-    return 0;
 }
 
 /* Submit the bitstream plus a word of padding, rounded to quadwords. */

@@ -9,7 +9,9 @@ static sceMcTblGetDir buffFileInfo;
 static McOrd sifParamOrd;
 static McFname sifParamFname;
 static McNext sifParamNext DMA_ALIGN;
-static char currentDir[MC_PATH] DMA_ALIGN;
+/* The ELF leaves four path lengths before retval. Only the first
+   path is copied to the caller by mceStorePwd. */
+static char currentDir[4 * MC_PATH] DMA_ALIGN;
 static int retval[16] DMA_ALIGN;
 
 /* Bind to the card service and check both IOP module versions. */
@@ -398,7 +400,7 @@ int sceMcChdir(int port, int slot, const char *name, char *pwd)
     sifParamFname.table = currentDir;
     strncpy(sifParamFname.name, name, MC_PATH - 1);
     sifParamFname.name[MC_PATH - 1] = 0;
-    sceSifWriteBackDCache(currentDir, sizeof(currentDir));
+    sceSifWriteBackDCache(currentDir, MC_PATH);
     ret = sceSifCallRpc(&mcClientID, MC_CHDIR, SIF_RPC_NOWAIT,
                         &sifParamFname, sizeof(sifParamFname), retval,
                         sizeof(int), mceStorePwd, pwd);

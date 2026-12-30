@@ -13,66 +13,62 @@
 #define DEFAULT_STREAM (PRIVATE1 | (0xffUL << 24))
 enum { PACK_START = 0x1ba, PROGRAM_END = 0x1b9, START_PREFIX = 1 };
 
-/* Describe one PES payload for the registered stream handler. */
-static __inline__ void describePacket(sceMpegCbData *event, SysBit *bits, PesPacket *pes)
-{
-    event->type = sceMpegCbStr;
-    event->str.header = _sysbitPtr(bits, pes->header);
-    event->str.data = _sysbitPtr(bits, pes->data);
-    event->str.len = pes->size;
-    event->str.pts = pes->pts;
-    event->str.dts = pes->dts;
+/* Fill the stream-specific event for either the registered or default handler. */
+#define DESCRIBE_PACKET(event, bits, packet) { \
+    (event).type = sceMpegCbStr; \
+    (event).header = _sysbitPtr((bits), (packet).header); \
+    (event).data = _sysbitPtr((bits), (packet).data); \
+    (event).len = (packet).size; \
+    (event).pts = (packet).pts; \
+    (event).dts = (packet).dts; \
 }
 
 /* Demultiplex complete PES packets, stopping at the last accepted byte. */
 int sceMpegDemuxPssRing(sceMpeg *mp, u_char *pss, int size, u_char *top, int ring_size)
 {
-    SysBit bits;
-    MpegPack pack;
-    sceMpegCbData event;
+    SysBit input, *bits;
+    MpegPack header, *pack = &header;
+    sceMpegCbDataStr event;
     MpegSystem *sys = mp->sys;
-    MpegStream *streams = sys->streams;
     sceMpegCallback fallback = NULL;
-    void *arg;
-    int consumed, accept = 1, i;
-    _sysbitInit(&bits, pss, top, ring_size);
-    arg = NULL;
-    consumed = 0;
-    for (i = 0; i < sys->nstreams; i++) {
+    void *arg = NULL;
+    MpegStream *streams = sys->streams;
+    int accept = 1, consumed = 0, i;
+    _sysbitInit(&input, pss, top, ring_size);
+    bits = &input;
+    for (i = 0; !fallback && i < sys->nstreams; i++) {
         if (streams[i].id == DEFAULT_STREAM) {
             fallback = streams[i].func;
             arg = streams[i].arg;
         }
-        if (fallback)
+    }
+    for (;;) {
+        if (_sysbitNext(bits, 32) == PACK_START)
+            _pack_header(bits, pack);
+        while (_sysbitNext(bits, 24) == START_PREFIX &&
+               _sysbitNext(bits, 32) != PACK_START &&
+               _sysbitNext(bits, 32) != PROGRAM_END &&
+               bits->position < size * 8 && accept) {
+            _PES_packet(bits, &pack->pes);
+            if (bits->position <= size * 8) {
+                for (i = 0; i < sys->nstreams; i++) {
+                    if (streams[i].id == (pack->pes.id & streams[i].mask)) {
+                        DESCRIBE_PACKET(event, bits, pack->pes);
+                        accept = streams[i].func(mp, &event, streams[i].arg);
+                        break;
+                    }
+                }
+                if (i == sys->nstreams && fallback) {
+                    DESCRIBE_PACKET(event, bits, pack->pes);
+                    accept = fallback(mp, &event, arg);
+                }
+                if (accept)
+                    consumed = bits->position >> 3;
+            }
+        }
+        if (bits->position > size * 8 || _sysbitNext(bits, 32) != PACK_START)
             break;
     }
-    do {
-        if (_sysbitNext(&bits, 32) == PACK_START)
-            _pack_header(&bits, &pack);
-        while (_sysbitNext(&bits, 24) == START_PREFIX &&
-               _sysbitNext(&bits, 32) != PACK_START &&
-               _sysbitNext(&bits, 32) != PROGRAM_END &&
-               bits.position < size * 8 && accept) {
-            _PES_packet(&bits, &pack.pes);
-            if (bits.position > size * 8)
-                break;
-            for (i = 0; i < sys->nstreams; i++) {
-                MpegStream *stream = &streams[i];
-                if ((pack.pes.id & stream->mask) == stream->id) {
-                    describePacket(&event, &bits, &pack.pes);
-                    accept = stream->func(mp, &event, stream->arg);
-                    break;
-                }
-            }
-            if (i == sys->nstreams && fallback) {
-                describePacket(&event, &bits, &pack.pes);
-                accept = fallback(mp, &event, arg);
-            }
-            if (!accept)
-                break;
-            consumed = (int)(bits.position >> 3);
-        }
-    } while (bits.position <= size * 8 && _sysbitNext(&bits, 32) == PACK_START);
     return consumed;
 }
 

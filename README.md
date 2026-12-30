@@ -117,7 +117,7 @@ the same static variables. It must also pass the [match] rules (`rules`); until 
 
 <!-- status:figures -->1,937 of 1,948 functions matched (99.44%), 642,428 of 652,708 bytes (98.43%).
 
-<!-- whole:figures -->With the libraries that the program contains: 2,638 of 2,860 functions (92.24%), 771,044 of 827,464 bytes (93.18%). [ByteMatch](https://bytematch.dev/Byrgenwerth-Labs/xgiii-usa-decomp) shows these.
+<!-- whole:figures -->With the libraries that the program contains: 2,645 of 2,860 functions (92.48%), 773,728 of 827,436 bytes (93.51%). [ByteMatch](https://bytematch.dev/Byrgenwerth-Labs/xgiii-usa-decomp) shows these.
 
 <!-- linked:figures -->Linked: 70 of 97 files, 245,220 of 652,708 bytes (37.57%), come out of the linker as they are in the original, with their constants and variables. [`config/linked.csv`](config/linked.csv) says why the others don't yet: a function is open, or variables stand in another order. `python tools/link.py --write` repeats it, after `tools/compare.py`. What this project doesn't have is known to the linker only by its address.
 
@@ -134,7 +134,7 @@ The map and the first line of figures count the code of `src/`: 652,708 of the 9
 
 The programs for the vector units, 70,864 bytes, are here: 7 files in [`vu/`](vu), in the language of Sony's assembler. `python tools/vu.py check orig/SLUS_203.02.elf vu` compares them with the original, and all are identical. The figures don't count them.
 
-More of the program's code is in [`named/`](named), compared by the functions' names alone, because it has no debug info or isn't the studio's: those parts of Sony's libraries, of the C library (newlib) and of GCC's own functions that are solved in one of these projects and have exactly the same instructions here (`named/shared/`). Of its 764 functions 701 match (128,616 bytes), with everything they refer to; 63 still differ. `python tools/named.py` compiles and compares them, and [`config/named.csv`](config/named.csv) lists each with its state. These are first versions; the names of types, members, parameters and of some files are ours. The map doesn't count them; the figures with the libraries do. zlib is other people's work under its own licence, which stands in its files. newlib and GCC's library are other people's work under their own licences: `named/shared/newlib/COPYING.NEWLIB`, `named/shared/newlib/COPYING.GCC` and the heads of the files.
+More of the program's code is in [`named/`](named), compared by the functions' names alone, because it has no debug info or isn't the studio's: those parts of Sony's libraries, of the C library (newlib) and of GCC's own functions that are solved in one of these projects and have exactly the same instructions here (`named/shared/`). Of its 764 functions 708 match (131,300 bytes), with everything they refer to; 56 still differ. `python tools/named.py` compiles and compares them, and [`config/named.csv`](config/named.csv) lists each with its state. These are first versions; the names of types, members, parameters and of some files are ours. The map doesn't count them; the figures with the libraries do. zlib is other people's work under its own licence, which stands in its files. newlib and GCC's library are other people's work under their own licences: `named/shared/newlib/COPYING.NEWLIB`, `named/shared/newlib/COPYING.GCC` and the heads of the files.
 
 [`config/left_out.csv`](config/left_out.csv) names every function of it.
 

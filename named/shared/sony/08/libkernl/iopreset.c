@@ -49,15 +49,17 @@ int sceSifSyncIop(void)
     return 0;
 }
 
+#define ROM_LOADER "rom0:UDNL "
+
 /* Build the ROM loader command and reset the IOP with the named image. */
 int sceSifRebootIop(const char *image)
 {
-    char command[80], *dst;
-    const char *loader = "rom0:UDNL ";
+    char command[sizeof(rdata.arg)], *dst;
+    const char *loader = ROM_LOADER;
     const char *end = image;
     while (*end)
         end++;
-    if (end - image + sizeof("rom0:UDNL ") > sizeof(command)) {
+    if (end - image + sizeof(ROM_LOADER) > sizeof(command)) {
         printf("too long parameter '%s'\n", image);
         return 0;
     }

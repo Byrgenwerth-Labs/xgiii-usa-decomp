@@ -48,7 +48,8 @@ static void _sceFsSemExit(void)
 {
 }
 
-/* This build always permits the request. */
+/* This build always permits the request. The ELF still has the call
+   and the busy check at the file entry points. */
 static int _sceFsDbChk(int command, int flags)
 {
     return 0;

@@ -19,7 +19,7 @@ static int my_thid;
 enum {
     CD_INIT_SERVICE = 0x80000592, CD_READY_SERVICE = 0x8000059a,
     CD_VERSION_SKIP = 0xff, CD_VERSION_DEBUG = 0xfe, CD_MIN_MAJOR = 2,
-    CD_EXIT = 5, CD_NOT_READY = 6, CD_READY_EX = 8, CD_RETRY_DELAY = 0x100000,
+    CD_INIT = 0, CD_NODISC = 1, CD_EXIT = 5, CD_NOT_READY = 6, CD_READY_EX = 8, CD_RETRY_DELAY = 0x100000,
     CD_CHECK_TYPE = 1, CD_CHECK_STATUS, CD_CHECK_ERROR, CD_CHECK_RI, CD_CHECK_RM,
     CD_CHECK_CLOCK = 15, CD_CHECK_TRAY = 26, CD_CHECK_BREAK = 30,
     CD_CLOCK = 1, CD_TYPE = 3, CD_ERROR, CD_TRAY, CD_RI, CD_STATUS = 12,
@@ -62,6 +62,7 @@ int sceCdInit(int mode)
 {
     static int c_cnt = 0;
     int error, delay, result, version, driver, flags;
+    CdInitReply *reply;
     if (sceCdSyncS(CD_POLL))
         return 0;
     sceSifInitRpc(0);
@@ -74,8 +75,8 @@ int sceCdInit(int mode)
     _scmd_bind = -1;
     _scmd_dr_bind = -1;
     _scmd_bk_bind = -1;
-    _it_bind = -1;
     c_cnt++;
+    _it_bind = -1;
     for (;;) {
         error = sceSifBindRpc(&cdit, CD_INIT_SERVICE, 0);
         if (error < 0) {
@@ -85,21 +86,26 @@ int sceCdInit(int mode)
                 ;
             continue;
         }
-        if (cdit.serve)
-            break;
-        for (delay = CD_RETRY_DELAY; delay--; )
-            ;
+        if (cdit.serve) {
+            reply = (CdInitReply *)scmdrdata;
+            _i_mode = mode;
+            _it_bind = 0;
+            sceSifWriteBackDCache(&_i_mode, sizeof(_i_mode));
+            if (sceSifCallRpc(&cdit, 0, 0, &_i_mode, sizeof(_i_mode),
+                              reply, sizeof(*reply), NULL, NULL) < 0) {
+                Init_seq = 0;
+                return 0;
+            }
+        } else {
+            for (delay = CD_RETRY_DELAY; delay--; )
+                ;
+            continue;
+        }
+        break;
     }
-    _it_bind = 0;
-    _i_mode = mode;
-    sceSifWriteBackDCache(&_i_mode, sizeof(_i_mode));
-    if (sceSifCallRpc(&cdit, 0, 0, &_i_mode, sizeof(_i_mode), scmdrdata, 16, NULL, NULL) < 0) {
-        Init_seq = 0;
-        return 0;
-    }
-    version = S_REPLY(1);
-    driver = S_REPLY(2);
-    flags = S_REPLY(3);
+    version = *(int *)UNCACHED(&reply->version);
+    driver = *(int *)UNCACHED(&reply->driver);
+    flags = *(int *)UNCACHED(&reply->flags);
     result = 1;
     if (flags != CD_VERSION_SKIP) {
         if (flags == CD_VERSION_DEBUG)
@@ -108,14 +114,18 @@ int sceCdInit(int mode)
             result = 2;
     }
     Init_seq = 0;
-    if (mode == CD_EXIT) {
+    switch (mode) {
+    case CD_EXIT:
         if (CD_debug > 0)
             printf("Libcdvd Exit\n");
         cdvd_exit();
         ncmd_semid = -1;
         scmd_semid = -1;
         cb_semid = -1;
-    } else {
+        break;
+    case CD_INIT:
+    case CD_NODISC:
+    default:
         cmd_sem_init();
         PowerOffCB();
     }
@@ -125,15 +135,16 @@ int sceCdInit(int mode)
 /* Bind the drive-ready service on first use and return its status. */
 int sceCdDiskReady(int mode)
 {
-    int delay;
+    int delay, result;
     if (CD_debug > 0)
         printf("DiskReady 0\n");
     cmd_sem_init();
-    if (PollSema(scmd_semid) != scmd_semid)
+    result = PollSema(scmd_semid);
+    if (scmd_semid != result)
         return CD_NOT_READY;
     if (sceCdSyncS(CD_POLL)) {
         SignalSema(scmd_semid);
-        return mode == CD_READY_EX ? -1 : CD_NOT_READY;
+        return mode != CD_READY_EX ? CD_NOT_READY : -1;
     }
     sceSifInitRpc(0);
     if (_scmd_dr_bind < 0) {
@@ -145,18 +156,19 @@ int sceCdDiskReady(int mode)
                     ;
                 continue;
             }
-            if (cddr.serve)
+            if (cddr.serve) {
+                _scmd_dr_bind = 0;
                 break;
+            }
             for (delay = CD_RETRY_DELAY; delay--; )
                 ;
         }
-        _scmd_dr_bind = 0;
     }
     _dr_mode = mode;
     sceSifWriteBackDCache(&_dr_mode, sizeof(_dr_mode));
     if (sceSifCallRpc(&cddr, 0, 0, &_dr_mode, sizeof(_dr_mode), scmdrdata, 4, NULL, NULL) < 0) {
         SignalSema(scmd_semid);
-        return mode == CD_READY_EX ? -1 : CD_NOT_READY;
+        return mode != CD_READY_EX ? CD_NOT_READY : -1;
     }
     if (CD_debug > 0)
         printf("DiskReady ended\n");

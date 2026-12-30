@@ -414,7 +414,6 @@
       "named/shared/sony/02/libc/memcpy.c",
       "named/shared/sony/02/libgraph/sync/graphdev.c",
       "named/shared/sony/02/libkernl/klib.c",
-      "named/shared/sony/02/libkernl/sifcmd.c",
       "named/shared/sony/02/libkernl/thread.c"
     ],
     "cpp": "ee-gcc2.9-991111/bin/ee-gcc",
@@ -431,7 +430,6 @@
       "named/shared/sony/03/libdev/devvu0.c",
       "named/shared/sony/03/libdev/devvu1.c",
       "named/shared/sony/03/libkernl/eeloadfile.c",
-      "named/shared/sony/03/libkernl/iopheap.c",
       "named/shared/sony/03/libmpeg/pack.c",
       "named/shared/sony/03/libpkt/libgifpk.c",
       "named/shared/sony/03/libpkt/libvifpk_init.c",
