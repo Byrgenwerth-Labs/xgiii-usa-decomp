@@ -117,7 +117,7 @@ the same static variables. It must also pass the [match] rules (`rules`); until 
 
 <!-- status:figures -->1,937 of 1,948 functions matched (99.44%), 642,428 of 652,708 bytes (98.43%).
 
-<!-- whole:figures -->With the libraries that the program contains: 1,966 of 2,860 functions (68.74%), 655,480 of 828,136 bytes (79.15%). [ByteMatch](https://bytematch.dev/Byrgenwerth-Labs/xgiii-usa-decomp) shows these.
+<!-- whole:figures -->With the libraries that the program contains: 2,573 of 2,860 functions (89.97%), 743,732 of 827,508 bytes (89.88%). [ByteMatch](https://bytematch.dev/Byrgenwerth-Labs/xgiii-usa-decomp) shows these.
 
 <!-- linked:figures -->Linked: 70 of 97 files, 245,220 of 652,708 bytes (37.57%), come out of the linker as they are in the original, with their constants and variables. [`config/linked.csv`](config/linked.csv) says why the others don't yet: a function is open, or variables stand in another order. `python tools/link.py --write` repeats it, after `tools/compare.py`. What this project doesn't have is known to the linker only by its address.
 
@@ -129,12 +129,12 @@ The map and the first line of figures count the code of `src/`: 652,708 of the 9
 
 | What | Functions | Bytes | |
 |---|---|---|---|
-| Libraries that come with the tools: Sony's, the C library, GCC's | 883 | 162,376 | part of every PS2 game |
+| Libraries that come with the tools: Sony's, the C library, GCC's | 217 | 57,356 | part of every PS2 game |
 | Without a name: the space between functions, and small pieces of the libraries |  | 5,420 |  |
 
 The programs for the vector units, 70,864 bytes, are here: 7 files in [`vu/`](vu), in the language of Sony's assembler. `python tools/vu.py check orig/SLUS_203.02.elf vu` compares them with the original, and all are identical. The figures don't count them.
 
-More of the program's code is in [`named/`](named), compared by the functions' names alone, because it has no debug info or isn't the studio's: zlib 1.1.3. All 29 functions, 13,052 bytes, match, with everything they refer to: `python tools/named.py` compiles and compares them, and [`config/named.csv`](config/named.csv) lists them. The map doesn't count them; the figures with the libraries do. zlib is other people's work under its own licence, which stands in its files.
+More of the program's code is in [`named/`](named), compared by the functions' names alone, because it has no debug info or isn't the studio's: those parts of Sony's libraries, of the C library (newlib) and of GCC's own functions that are solved in one of these projects and have exactly the same instructions here (`named/shared/`). Of its 695 functions 636 match (101,304 bytes), with everything they refer to; 59 still differ. `python tools/named.py` compiles and compares them, and [`config/named.csv`](config/named.csv) lists each with its state. These are first versions; the names of types, members, parameters and of some files are ours. The map doesn't count them; the figures with the libraries do. zlib is other people's work under its own licence, which stands in its files. newlib and GCC's library are other people's work under their own licences: `named/shared/newlib/COPYING.NEWLIB`, `named/shared/newlib/COPYING.GCC` and the heads of the files.
 
 [`config/left_out.csv`](config/left_out.csv) names every function of it.
 
@@ -147,7 +147,7 @@ More of the program's code is in [`named/`](named), compared by the functions' n
 `src/` is the original's `X:/Dev/`: `XG3/src/CAMERA.c`, `Maths/inc/vecmat.h`. `XG3` is the game's own folder; the others are the studio's libraries, but for `control`, the bikes' physics. The files keep the spelling of the debug info. An inline function of a
 header stands once, in its header; the debug info tells which instructions came from which of its lines, and `config/inlines.csv` has the result.
 
-**In `named/`:** zlib. Sony's libraries and the C library have no debug info and are left out. `tools/game.h` and the top of `tools/stabs.py` decide this.
+**In `named/`:** zlib. Sony's libraries and the C library have no debug info; a part of them is in `named/`. `tools/game.h` and the top of `tools/stabs.py` decide this.
 
 </details>
 <details>
