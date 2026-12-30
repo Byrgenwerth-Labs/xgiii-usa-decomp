@@ -7,8 +7,17 @@
 #define CHROMA_420 1
 #define MATRIX_BT470BG 5
 
+/* Initial pointers from the data segment. The decoder uses two scratchpad
+ * workspaces of 18 RAW8 blocks followed by the prediction buffer. */
+RefImage *_forwFrame = &_refFrame0, *_backFrame = &_refFrame1, *_zFrame = &_refFrame2;
+RefImage *_forwTop = &_refTop0, *_backTop = &_refTop1, *_zTop = &_refTop2;
+RefImage *_forwBot = &_refBot0, *_backBot = &_refBot1, *_zBot = &_refBot2;
+int _isTop32dirty = 1;
 static u_char *_buffbase = (u_char *)SPR_BASE;
-static u_long _bstag[129][2] __attribute__((aligned(64)));
+static MpegDmaTag _sprtagdata[32] __attribute__((aligned(64)));
+MpegDmaTag *_sprtag = _sprtagdata;
+void *_refBlockp = (void *)(SPR_BASE + 36 * MB_BYTES);
+static MpegDmaTag _bstag[129] __attribute__((aligned(64)));
 
 static void _initRefImages(RefImage *, RefImage *, RefImage *, RefImage *, RefImage *,
                            RefImage *, RefImage *, RefImage *, RefImage *,
@@ -39,10 +48,10 @@ void _clearOnce(void)
 {
     _ipuSetMPEG1(1);
     _mbcont.work[0].scratch = _buffbase;
-    _mbcont.index = 0;
     _mbcont.work[0].decoded = (sceIpuRAW16 *)(_buffbase + 16 * MB_BYTES);
     _mbcont.work[1].scratch = _buffbase + 18 * MB_BYTES;
     _mbcont.work[1].decoded = (sceIpuRAW16 *)(_buffbase + 34 * MB_BYTES);
+    _mbcont.index = 0;
 }
 
 /* Reset decoding state. COP0 DI/EI protect the DMA channel shutdown. */
@@ -88,16 +97,19 @@ void _Error(char *message)
 /* Build an uncached DMA chain and feed the compressed data to the IPU. */
 void _sendDataToIPU(u_char *data, int bytes)
 {
-    u_long (*tag)[2] = (u_long (*)[2])(PHYS(_bstag) | UNCACHED);
+    MpegDmaTag *tag = (MpegDmaTag *)(PHYS(_bstag) | UNCACHED);
     while (bytes > 0) {
         int chunk = bytes > MAX_CHUNK ? MAX_CHUNK : bytes;
+        int id, qwc;
         bytes -= chunk;
-        (*tag++)[0] = DMA_TAG(data, bytes ? DMA_REF : DMA_REFE, (chunk + 15) / 16);
+        id = bytes ? DMA_REF : DMA_REFE;
+        qwc = (chunk + 15) / 16;
+        tag++->descriptor = DMA_TAG(data, id, qwc);
         data += chunk;
     }
     D4_TADR = PHYS(_bstag);
     D4_QWC = 0;
-    D4_CHCR = DMA_START | DMA_CHAIN | DMA_TO_DEVICE;
+    startDMA(&D4_CHCR, DMA_CHAIN | DMA_TO_DEVICE);
 }
 
 /* Decode the base sequence dimensions, rate, and quantization matrices. */
@@ -154,11 +166,12 @@ void _initSeq(sceMpeg *mp)
     _picWidth = _widthMB << 4;
     _picHeight = _heightMB << 4;
     if (_picWidth != mp->width || _picHeight != mp->height) {
-        u_int bytes = _picWidth * (_picHeight * sizeof(sceIpuRAW8)) / 256;
+        u_int bytes;
         mp->width = _picWidth;
         mp->height = _picHeight;
         _cWidth = _picWidth >> 1;
         _cHeight = _picHeight >> 1;
+        bytes = sizeof(sceIpuRAW8) * _picWidth * _picHeight / 256;
         _alalcFree(&sys->alloc);
         sys->frames[0] = _alalcAlloc(&sys->alloc, bytes, 64);
         sys->frames[1] = _alalcAlloc(&sys->alloc, bytes, 64);
@@ -210,7 +223,7 @@ static void _setDefaultQM(u_int cmd, u_char *matrix)
     _waitIpuIdle();
     D4_MADR = PHYS(matrix);
     D4_QWC = 4;
-    D4_CHCR = DMA_START | DMA_TO_DEVICE;
+    startDMA(&D4_CHCR, DMA_TO_DEVICE);
     _sendIpuCommand(cmd);
     _waitIpuIdle();
     cb.type = sceMpegCbRestartDMA;

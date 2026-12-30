@@ -2,6 +2,9 @@
 
 #define FRACTION_BITS 52
 #define EXP_BIAS 1023
+#define EXP_BITS 11
+#define SIGN_EXP_BITS (1 + EXP_BITS)
+#define SIGNIFICAND_BITS (1 + FRACTION_BITS)
 #define OVERFLOW_RESULT 9999
 #define PRINT_BUFSIZE 32
 
@@ -16,17 +19,31 @@ static int kputchar(int ch)
     return ch;
 }
 
+/* Expand LF to CR/LF when the kernel uses the serial port. */
+static void serialPutchar(int ch)
+{
+    if (ch == '\n') {
+        kputchar('\r');
+        kputchar('\n');
+    } else {
+        kputchar(ch);
+    }
+}
+
+/* Initial output hook from the kprintf.c data segment. */
+static void (*_putchar)(int) = serialPutchar;
+
 /* Extract the magnitude from the bits of a double, retaining two rounding bits. */
 int ftoi(u_long mantissa)
 {
-    long exponent = (mantissa << 1) >> 53;
+    long exponent = (mantissa << 1) >> SIGNIFICAND_BITS;
     exponent -= EXP_BIAS + FRACTION_BITS;
 
-    if (exponent < -53)
+    if (exponent < -SIGNIFICAND_BITS)
         return 0;
-    if (exponent > 12)
+    if (exponent > SIGN_EXP_BITS)
         return OVERFLOW_RESULT;
-    mantissa = (mantissa << 12) >> 12;
+    mantissa = (mantissa << SIGN_EXP_BITS) >> SIGN_EXP_BITS;
     mantissa |= 1UL << FRACTION_BITS;
     if (exponent < 0) {
         exponent = -exponent;
@@ -59,15 +76,12 @@ double itof(long value)
         magnitude >>= 1;
     }
     magnitude = exponent + EXP_BIAS;
-    if (exponent < 53) {
+    if (exponent < SIGNIFICAND_BITS) {
         value <<= 64 - exponent;
-        value >>= 12;
+        value >>= SIGN_EXP_BITS;
     }
     return sign | (magnitude << FRACTION_BITS) | value;
 }
-
-extern void (*_putchar)(int);
-extern void printfloat(double);
 
 /* Arguments in the kernel format area occupy eight-byte slots. */
 #define GET_ARG(type) (*(type *)((args += sizeof(long)) - sizeof(long)))
@@ -90,9 +104,10 @@ void _printf(const char *format, char *args)
                 switch (*++format) {
                 case '0': {
                     int width = format[1] - '0';
+                    char second = format[2];
                     if ((u_char)width < 10) {
-                        if ((u_int)(format[2] - '0') < 10) {
-                            width = width * 10 + (format[2] - '0');
+                        if ((u_int)(second - '0') < 10) {
+                            width = width * 10 + (second - '0');
                             format += 2;
                             if (width >= PRINT_BUFSIZE) width = PRINT_BUFSIZE - 1;
                         } else {
@@ -136,11 +151,7 @@ void _printf(const char *format, char *args)
                     } else {
                         while (magnitude) {
                             u_long digit = magnitude & 15;
-                            if (digit < 10)
-                                digit += '0';
-                            else
-                                digit += 'a' - 10;
-                            *--p = digit;
+                            *--p = digit < 10 ? '0' + digit : 'a' - 10 + digit;
                             magnitude >>= 4;
                         }
                     }
